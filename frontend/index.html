@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HemoLink — Smart Blood Donation Platform</title>
+  <meta name="description" content="AI-Powered Smart Blood Donation & Emergency Blood Assistance Platform for Chennai. Connect donors, hospitals, and blood banks intelligently." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            blood: { 50:'#fff1f2',100:'#ffe4e6',200:'#fecdd3',300:'#fda4af',400:'#fb7185',500:'#f43f5e',600:'#e11d48',700:'#be123c',800:'#9f1239',900:'#881337' },
+            slate: { 850:'#172033', 950:'#0a0f1e' }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #0a0f1e; color: #e2e8f0; margin: 0; }
+    ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: #0a0f1e; } ::-webkit-scrollbar-thumb { background: #e11d48; border-radius: 3px; }
+    .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+    .glass-card { background: rgba(255,255,255,0.05); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; }
+    .glow-red { box-shadow: 0 0 30px rgba(225,29,72,0.25); }
+    .glow-text { background: linear-gradient(135deg, #f43f5e, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .page { display: none; } .page.active { display: block; }
+    .nav-item { transition: all 0.2s; cursor: pointer; }
+    .nav-item:hover, .nav-item.active { color: #f43f5e; }
+    .nav-item.active { border-left: 3px solid #f43f5e; }
+    .stat-card { background: linear-gradient(135deg, rgba(225,29,72,0.1), rgba(251,146,60,0.05)); border: 1px solid rgba(225,29,72,0.2); border-radius: 16px; padding: 24px; transition: transform 0.2s, box-shadow 0.2s; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(225,29,72,0.2); }
+    .btn-primary { background: linear-gradient(135deg, #e11d48, #be123c); color: white; border: none; border-radius: 10px; padding: 10px 20px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(225,29,72,0.4); }
+    .btn-secondary { background: rgba(255,255,255,0.07); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 20px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.12); }
+    .input-field { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 10px 14px; color: #e2e8f0; width: 100%; outline: none; transition: border 0.2s; }
+    .input-field:focus { border-color: #e11d48; box-shadow: 0 0 0 3px rgba(225,29,72,0.15); }
+    .input-field option { background: #172033; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .badge-critical { background: rgba(225,29,72,0.2); color: #fb7185; border: 1px solid rgba(225,29,72,0.3); }
+    .badge-high { background: rgba(251,146,60,0.2); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+    .badge-medium { background: rgba(234,179,8,0.2); color: #fbbf24; border: 1px solid rgba(234,179,8,0.3); }
+    .badge-low { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-fulfilled { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+    .badge-pending { background: rgba(251,146,60,0.2); color: #fb923c; border: 1px solid rgba(251,146,60,0.3); }
+    .badge-active { background: rgba(59,130,246,0.2); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+    .blood-drop { width: 36px; height: 36px; border-radius: 50% 50% 50% 0; background: linear-gradient(135deg, #e11d48, #9f1239); transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar { width: 260px; min-height: 100vh; background: rgba(10,15,30,0.95); border-right: 1px solid rgba(255,255,255,0.07); position: fixed; left: 0; top: 0; z-index: 50; display: flex; flex-direction: column; }
+    .main-content { margin-left: 260px; min-height: 100vh; }
+    .topbar { background: rgba(10,15,30,0.9); border-bottom: 1px solid rgba(255,255,255,0.07); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; backdrop-filter: blur(12px); }
+    #map { height: 500px; border-radius: 16px; z-index: 1; }
+    .leaflet-popup-content-wrapper { background: #172033; color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; }
+    .leaflet-popup-tip { background: #172033; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+    .modal.open { display: flex; }
+    .modal-box { background: #0f1729; border: 1px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 32px; max-width: 480px; width: 90%; max-height: 90vh; overflow-y: auto; }
+    .pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .animate-in { animation: fadeSlideIn 0.35s ease forwards; }
+    @keyframes fadeSlideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .score-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .score-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #e11d48, #fb923c); transition: width 0.6s ease; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: rgba(255,255,255,0.05); color: #94a3b8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }
+    td { padding: 14px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .landing { display: flex; flex-direction: column; min-height: 100vh; }
+    .hero-gradient { background: radial-gradient(ellipse at 20% 50%, rgba(225,29,72,0.15) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(251,146,60,0.1) 0%, transparent 50%), #0a0f1e; }
+    .float { animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .tab-btn { padding: 8px 20px; border-radius: 8px; font-weight: 500; cursor: pointer; transition: all 0.2s; color: #94a3b8; }
+    .tab-btn.active { background: rgba(225,29,72,0.2); color: #f43f5e; border: 1px solid rgba(225,29,72,0.3); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════ LANDING PAGE ═══════════════ -->
+<div id="landing-page" class="landing hero-gradient">
+  <!-- Navbar -->
+  <nav class="flex items-center justify-between px-8 py-5 glass border-b border-white/5">
+    <div class="flex items-center gap-3">
+      <div class="blood-drop"></div>
+      <span class="text-xl font-bold text-white">Hemo<span class="glow-text">AI</span></span>
+    </div>
+    <div class="flex gap-3">
+      <button onclick="showAuth('login')" class="btn-secondary text-sm">Sign In</button>
+      <button onclick="showAuth('register')" class="btn-primary text-sm">Join as Donor</button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="flex-1 flex items-center px-8 py-20 max-w-6xl mx-auto w-full gap-16">
+    <div class="flex-1">
+      <div class="badge badge-critical mb-6 float">🩸 AI-Powered Emergency Response</div>
+      <h1 class="text-5xl font-black text-white leading-tight mb-6">
+        Save Lives with <br /><span class="glow-text">Smart Blood</span><br />Donation
+      </h1>
+      <p class="text-slate-400 text-lg mb-10 leading-relaxed max-w-lg">
+        Connecting donors, hospitals & blood banks across Chennai using AI-powered matching, real-time inventory tracking, and emergency blood assistance.
+      </p>
+      <div class="flex gap-4 flex-wrap">
+        <button onclick="showAuth('register')" class="btn-primary text-base px-8 py-3">Register as Donor</button>
+        <button onclick="showAuth('login')" class="btn-secondary text-base px-8 py-3">Request Blood →</button>
+      </div>
+      <div class="flex gap-8 mt-12">
+        <div><div class="text-2xl font-bold text-white" id="hero-donors">50+</div><div class="text-slate-500 text-sm">Registered Donors</div></div>
+        <div><div class="text-2xl font-bold text-white" id="hero-banks">12</div><div class="text-slate-500 text-sm">Blood Banks</div></div>
+        <div><div class="text-2xl font-bold text-white" id="hero-requests">30+</div><div class="text-slate-500 text-sm">Lives Helped</div></div>
+      </div>
+    </div>
+    <div class="hidden lg:block flex-1">
+      <div class="grid grid-cols-2 gap-4">
+        <div class="glass-card p-5 glow-red">
+          <div class="text-3xl font-black text-blood-400 mb-1">O+</div>
+          <div class="text-slate-400 text-sm mb-3">Most Needed</div>
+          <div class="score-bar"><div class="score-fill" style="width:85%"></div></div>
+        </div>
+        <div class="glass-card p-5 mt-8">
+          <div class="text-3xl font-black text-orange-400 mb-1">A+</div>
+          <div class="text-slate-400 text-sm mb-3">High Demand</div>
+          <div class="score-bar"><div class="score-fill" style="width:72%"></div></div>
+        </div>
+        <div class="glass-card p-5">
+          <div class="text-sm text-slate-400 mb-2">🤖 AI Match Score</div>
+          <div class="text-2xl font-bold text-white">94.2%</div>
+          <div class="text-xs text-green-400 mt-1">↑ Donor Found</div>
+        </div>
+        <div class="glass-card p-5 mt-8">
+          <div class="text-sm text-slate-400 mb-2">⚡ Response Time</div>
+          <div class="text-2xl font-bold text-white">8 min</div>
+          <div class="text-xs text-blue-400 mt-1">Average</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <div class="bg-black/20 border-t border-white/5 py-20 px-8">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-3xl font-bold text-center text-white mb-3">Platform Features</h2>
+      <p class="text-slate-400 text-center mb-12">Everything you need for intelligent blood management</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass-card p-6 text-center hover:glow-red transition-all cursor-pointer" onclick="showAuth('login')">
+          <div class="text-3xl mb-3">🤖</div>
+          <div class="font-bold text-white mb-2">AI Donor Matching</div>
+          <div class="text-slate-400 text-sm">Weighted scoring with distance, response rate & eligibility</div>
+        </div>
+        <div class="glass-card p-6 text-center hover:glow-red transition-all cursor-pointer" onclick="showAuth('login')">
+          <div class="text-3xl mb-3">🗺️</div>
+          <div class="font-bold text-white mb-2">Live Maps</div>
+          <div class="text-slate-400 text-sm">Real-time donor & blood bank locations across Chennai</div>
+        </div>
+        <div class="glass-card p-6 text-center hover:glow-red transition-all cursor-pointer" onclick="showAuth('login')">
+          <div class="text-3xl mb-3">📈</div>
+          <div class="font-bold text-white mb-2">Demand Forecasting</div>
+          <div class="text-slate-400 text-sm">Predict blood shortages before they happen</div>
+        </div>
+        <div class="glass-card p-6 text-center hover:glow-red transition-all cursor-pointer" onclick="showAuth('login')">
+          <div class="text-3xl mb-3">🚨</div>
+          <div class="font-bold text-white mb-2">Emergency Alerts</div>
+          <div class="text-slate-400 text-sm">Instant notifications to nearby eligible donors</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ AUTH MODAL ═══════════════ -->
+<div id="auth-modal" class="modal">
+  <div class="modal-box">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="blood-drop"></div>
+      <span class="text-xl font-bold text-white">Hemo<span class="glow-text">AI</span></span>
+    </div>
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-6 bg-white/5 p-1 rounded-xl">
+      <button id="tab-login" class="tab-btn active flex-1 text-center" onclick="switchAuthTab('login')">Sign In</button>
+      <button id="tab-register" class="tab-btn flex-1 text-center" onclick="switchAuthTab('register')">Register</button>
+    </div>
+    <!-- Login Form -->
+    <div id="login-form">
+      <div class="space-y-4">
+        <div>
+          <label class="text-sm text-slate-400 mb-1 block">Email</label>
+          <input id="login-email" type="email" class="input-field" placeholder="donor@test.com" />
+        </div>
+        <div>
+          <label class="text-sm text-slate-400 mb-1 block">Password</label>
+          <input id="login-password" type="password" class="input-field" placeholder="password123" />
+        </div>
+        <div id="login-error" class="text-blood-400 text-sm hidden"></div>
+        <button onclick="doLogin()" class="btn-primary w-full py-3 text-base mt-2">Sign In</button>
+      </div>
+      <div class="mt-4 text-center text-sm text-slate-500">
+        Demo: <span class="text-slate-400">donor@test.com</span> / <span class="text-slate-400">password123</span>
+      </div>
+      <div class="mt-2 text-center text-xs text-slate-600">
+        hospital@test.com | bank@test.com | admin@bloodplatform.com
+      </div>
+    </div>
+    <!-- Register Form -->
+    <div id="register-form" class="hidden">
+      <div class="space-y-3">
+        <div>
+          <label class="text-sm text-slate-400 mb-1 block">Full Name</label>
+          <input id="reg-name" type="text" class="input-field" placeholder="Arjun Kumar" />
+        </div>
+        <div>
+          <label class="text-sm text-slate-400 mb-1 block">Email</label>
+          <input id="reg-email" type="email" class="input-field" placeholder="you@email.com" />
+        </div>
+        <div>
+          <label class="text-sm text-slate-400 mb-1 block">Password</label>
+          <input id="reg-password" type="password" class="input-field" placeholder="Min. 6 characters" />
+        </div>
+        <div>
+          <label class="text-sm text-slate-400 mb-1 block">Role</label>
+          <select id="reg-role" class="input-field">
+            <option value="donor">Blood Donor</option>
+            <option value="hospital">Hospital</option>
+            <option value="bloodbank">Blood Bank</option>
+          </select>
+        </div>
+        <div id="donor-extra-fields">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-sm text-slate-400 mb-1 block">Blood Group</label>
+              <select id="reg-blood" class="input-field">
+                <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-sm text-slate-400 mb-1 block">Phone</label>
+              <input id="reg-phone" type="tel" class="input-field" placeholder="9876543210" />
+            </div>
+          </div>
+          <div class="mt-3">
+            <label class="text-sm text-slate-400 mb-1 block">Area (Chennai)</label>
+            <select id="reg-area" class="input-field">
+              <option>Anna Nagar</option><option>Adyar</option><option>Velachery</option>
+              <option>T Nagar</option><option>Guindy</option><option>Tambaram</option>
+              <option>Porur</option><option>OMR</option><option>Sholinganallur</option>
+              <option>Chromepet</option><option>Medavakkam</option><option>Perungudi</option>
+            </select>
+          </div>
+        </div>
+        <div id="reg-error" class="text-blood-400 text-sm hidden"></div>
+        <button onclick="doRegister()" class="btn-primary w-full py-3 text-base mt-2">Create Account</button>
+      </div>
+    </div>
+    <button onclick="closeModal('auth-modal')" class="mt-4 w-full text-center text-slate-500 text-sm hover:text-slate-400">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD SHELL ═══════════════ -->
+<div id="dashboard-shell" class="hidden">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="p-6 border-b border-white/7">
+      <div class="flex items-center gap-3">
+        <div class="blood-drop"></div>
+        <span class="text-lg font-bold text-white">Hemo<span class="glow-text">AI</span></span>
+      </div>
+      <div class="mt-4 text-xs text-slate-500 uppercase tracking-widest">Platform</div>
+    </div>
+    <nav class="flex-1 p-4 space-y-1" id="sidebar-nav"></nav>
+    <div class="p-4 border-t border-white/7">
+      <div id="user-info" class="glass-card p-3 mb-3">
+        <div id="user-name" class="font-semibold text-white text-sm"></div>
+        <div id="user-role" class="text-slate-500 text-xs capitalize mt-0.5"></div>
+      </div>
+      <button onclick="doLogout()" class="btn-secondary w-full text-sm">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div>
+        <div id="page-title" class="text-lg font-bold text-white"></div>
+        <div id="page-sub" class="text-slate-500 text-sm"></div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div id="emergency-indicator" class="hidden badge badge-critical pulse">🚨 Active Emergencies</div>
+        <div id="topbar-blood-group" class="badge badge-critical text-sm font-bold hidden"></div>
+      </div>
+    </div>
+
+    <!-- Pages -->
+    <div id="page-container" class="p-8"></div>
+  </div>
+</div>
+
+<!-- Blood Request Modal -->
+<div id="request-modal" class="modal">
+  <div class="modal-box">
+    <h3 class="text-xl font-bold text-white mb-5">🩸 New Blood Request</h3>
+    <div class="space-y-3">
+      <div><label class="text-sm text-slate-400 mb-1 block">Patient Name</label><input id="req-patient" class="input-field" placeholder="Patient name" /></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-sm text-slate-400 mb-1 block">Blood Group</label>
+          <select id="req-blood" class="input-field"><option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option></select></div>
+        <div><label class="text-sm text-slate-400 mb-1 block">Units</label><input id="req-units" type="number" min="1" class="input-field" value="1" /></div>
+      </div>
+      <div><label class="text-sm text-slate-400 mb-1 block">Hospital</label><input id="req-hospital" class="input-field" placeholder="Hospital name" /></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-sm text-slate-400 mb-1 block">Urgency</label>
+          <select id="req-urgency" class="input-field"><option>Critical</option><option>High</option><option>Medium</option></select></div>
+        <div><label class="text-sm text-slate-400 mb-1 block">Required By</label><input id="req-date" type="date" class="input-field" /></div>
+      </div>
+      <div><label class="text-sm text-slate-400 mb-1 block">Reason</label><input id="req-reason" class="input-field" placeholder="e.g. Surgery" /></div>
+      <div><label class="text-sm text-slate-400 mb-1 block">Contact Number</label><input id="req-contact" class="input-field" placeholder="9876543210" /></div>
+      <div id="req-error" class="text-blood-400 text-sm hidden"></div>
+      <div class="flex gap-3 pt-2">
+        <button onclick="submitRequest()" class="btn-primary flex-1 py-3">Submit Request</button>
+        <button onclick="closeModal('request-modal')" class="btn-secondary flex-1 py-3">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Donor Detail Modal -->
+<div id="donor-modal" class="modal">
+  <div class="modal-box">
+    <h3 class="text-xl font-bold text-white mb-2">Donor Profile</h3>
+    <div id="donor-modal-content"></div>
+    <button onclick="closeModal('donor-modal')" class="btn-secondary w-full mt-4">Close</button>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/pages.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+bank_id,name,address,area,latitude,longitude,contact,email,O+,O-,A+,A-,B+,B-,AB+,AB-
+BB001,Chennai Central Blood Bank,"12 Poonamallee High Road, Chennai",Anna Nagar,13.0820,80.2090,04422345678,central.bb@health.tn.gov.in,45,8,38,5,32,4,12,2
+BB002,Government Royapettah Hospital Blood Bank,"Canal Bank Road, Royapettah",T Nagar,13.0514,80.2665,04428115000,royapettah.bb@health.tn.gov.in,30,5,25,4,20,3,8,1
+BB003,Apollo Hospital Blood Bank,"21 Greams Lane, Thousand Lights",Guindy,13.0543,80.2527,04428296695,apollo.bb@apollohospitals.com,60,12,50,8,45,6,18,3
+BB004,MIOT International Blood Bank,"4/112 Mount Poonamallee Road, Manapakkam",Porur,13.0270,80.1730,04422492288,miot.bb@miotinternational.com,40,7,35,5,28,4,10,2
+BB005,Fortis Malar Hospital Blood Bank,"52 First Main Road, Gandhi Nagar, Adyar",Adyar,13.0012,80.2530,04442892222,fortis.bb@fortishealthcare.com,35,6,30,4,25,3,9,1
+BB006,Sri Ramachandra Blood Bank,"No.1 Ramachandra Nagar, Porur",Porur,13.0380,80.1561,04424765000,sriram.bb@sriramachandra.edu.in,50,9,42,6,36,5,14,2
+BB007,Voluntary Health Services Blood Bank,"Taramani Road, Adyar",Adyar,13.0067,80.2450,04422542172,vhs.bb@vhsindia.org,28,4,22,3,18,2,7,1
+BB008,Kilpauk Medical College Blood Bank,"822 Poonamallee High Rd, Kilpauk",Anna Nagar,13.0821,80.2301,04426440389,kmc.bb@health.tn.gov.in,55,10,46,7,40,5,16,3
+BB009,Stanley Medical College Blood Bank,"Old Jail Road, Royapuram",Anna Nagar,13.1090,80.2890,04425281111,stanley.bb@health.tn.gov.in,38,7,32,5,26,3,11,2
+BB010,Chromepet Red Cross Blood Bank,"Chromepet Railway Station Road",Chromepet,12.9516,80.1450,04422423456,redcross.chromepet@redcross.tn.in,20,3,18,2,15,2,5,1
+BB011,Tambaram Government Hospital Blood Bank,"Tambaram Sanatorium, GST Road",Tambaram,12.9249,80.1000,04422261234,tambaram.bb@health.tn.gov.in,25,4,20,3,17,2,6,1
+BB012,OMR Bloodline Foundation,"Sholinganallur, OMR Road",Sholinganallur,12.8996,80.2271,04422789012,bloodline.omr@gmail.com,22,3,18,3,14,2,5,1

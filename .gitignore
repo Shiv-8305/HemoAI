@@ -1,0 +1,54 @@
+# ──────────────────────────────────────────────────────────────────────
+# HemoAI Git Ignore Configuration
+# ──────────────────────────────────────────────────────────────────────
+
+# Python Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+ml-service/venv/
+ml-service/.venv/
+ml-service/env/
+
+# Node Dependencies
+node_modules/
+backend/node_modules/
+
+# Python Cache & Compiled Files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Generated Data & Local Databases
+data/local_db/
+backend/data/local_db/
+
+# Generated ML Models & Checkpoints
+ml-service/models/*.pkl
+ml-service/models_backup/
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# IDE & Text Editor Files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
