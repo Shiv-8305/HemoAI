@@ -1,6 +1,6 @@
 // ─── API Configuration ──────────────────────────────────────────────
 // UPDATE this URL with your deployed backend URL after deploying to Render
-const PROD_API_URL = 'https://hemoai-backend.onrender.com/api';
+const PROD_API_URL = 'https://hemoai-backend-t6qh.onrender.com';
 const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
   ? 'http://localhost:5001/api'
   : PROD_API_URL;
